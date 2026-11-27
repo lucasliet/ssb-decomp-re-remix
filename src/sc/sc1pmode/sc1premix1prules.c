@@ -134,4 +134,9 @@ int sc1PRemix1PPickSonicStage(SC1PRemix1PRandom rand)
     return (rand(SC1PREMIX_1P_SONIC_STAGE_COUNT) == SC1PREMIX_1P_SONIC_STAGE_CASINO) ? SC1PREMIX_1P_SONIC_STAGE_CASINO : SC1PREMIX_1P_SONIC_STAGE_GHZ;
 }
 
+int sc1PRemix1PKirbyPowerHasFiles(int power)
+{
+    return (power != SC1PREMIX_1P_KIRBY_MAGIC_HAT_POWER) ? 1 : 0;
+}
+
 #endif

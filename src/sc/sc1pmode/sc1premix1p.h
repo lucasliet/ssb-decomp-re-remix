@@ -53,6 +53,12 @@ extern const SC1PRemix1PSlotCard* sc1PRemix1PGetCard(s32 stage_index);
 /** Kirby power and hat of a slot of the Kirby team (seven random ones and the Magic Hat Kirby). @param slot 0 to 7. */
 extern void sc1PRemix1PGetKirby(s32 slot, s32 *power, s32 *hat);
 
+/**
+ * Loads the files of the fighters whose powers the Kirby team has (remix_1p_kirby_load): a copied special reads its weapon and
+ * item data from the files of the power's owner, who is not in the match. Does nothing when Remix 1P is not active.
+ */
+extern void sc1PRemix1PLoadKirbyPowerFiles(void);
+
 /** Remix polygons (polygon_id_table): the ids NWARIO to NCRASH, which the Fighting Polygon Team and Race to the Finish draw from. */
 #define SC1PREMIX_1P_POLYGON_FIRST REMIX_ID_NWARIO
 #define SC1PREMIX_1P_POLYGON_LAST REMIX_ID_NCRASH

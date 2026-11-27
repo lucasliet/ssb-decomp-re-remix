@@ -7,6 +7,7 @@
 #include <port_log.h>
 #include <sys/utils.h>
 #include <sc/scene.h>
+#include <ft/fighter.h>
 #include "ft/ftremix/ftremixhooks.h"
 #include "gr/grremix/grremixids.h"
 #include "remix/remix_player_panel.h"
@@ -31,7 +32,6 @@ extern int atoi(const char *str);
 #define SC1PREMIX_1P_BOSS_HP_EASY 200
 #define SC1PREMIX_1P_BOSS_HP_NORMAL 250
 #define SC1PREMIX_1P_BOSS_HP_VERY_HARD 300
-#define SC1PREMIX_1P_KIRBY_MAGIC_HAT_POWER 0x1C
 #define SC1PREMIX_1P_KIRBY_MAGIC_HAT 0x25
 
 /* Literals of the boss branches of remix_1p_randomization and the name textures of SinglePlayer.asm (each one + 0x10 for the file header). */
@@ -362,6 +362,23 @@ void sc1PRemix1PGetKirby(s32 slot, s32 *power, s32 *hat)
 
     *power = sSC1PRemix1PKirbyPowers[slot];
     *hat = sSC1PRemix1PKirbyHats[slot];
+}
+
+void sc1PRemix1PLoadKirbyPowerFiles(void)
+{
+    s32 i;
+
+    if (sc1PRemix1PIsActive() == FALSE)
+    {
+        return;
+    }
+    for (i = 0; i <= SC1PREMIX_1P_KIRBY_RANDOM_COUNT; i++)
+    {
+        if (sc1PRemix1PKirbyPowerHasFiles(sSC1PRemix1PKirbyPowers[i]) != 0)
+        {
+            ftManagerSetupFilesAllKind(sSC1PRemix1PKirbyPowers[i]);
+        }
+    }
 }
 
 s32 sc1PRemix1PPolygonKind(void)

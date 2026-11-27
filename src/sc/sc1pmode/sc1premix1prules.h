@@ -67,6 +67,18 @@ extern int sc1PRemix1PPickBoss(SC1PRemix1PRandom rand);
  */
 extern int sc1PRemix1PPickSonicStage(SC1PRemix1PRandom rand);
 
+/** Power of the last Kirby of the team, the Magic Hat one: an id with no fighter behind it, whose rolls load their own files. */
+#define SC1PREMIX_1P_KIRBY_MAGIC_HAT_POWER 0x1C
+
+/**
+ * Whether a power of the Kirby team belongs to a fighter whose files the Kirby stage must load (SinglePlayerModes.asm
+ * remix_1p_kirby_load loads file 0xC1B, which pulls in the files of every Remix power).
+ *
+ * @param power Remix fighter id of the power.
+ * @return 0 for the Magic Hat power, which has no file table, else 1.
+ */
+extern int sc1PRemix1PKirbyPowerHasFiles(int power);
+
 /** Fighters of the All-Star run: the 18 Remix fighters and the 12 vanilla ones. */
 #define SC1PREMIX_ALLSTAR_FIGHTER_COUNT 30
 

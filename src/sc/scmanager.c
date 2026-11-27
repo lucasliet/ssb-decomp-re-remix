@@ -23,6 +23,8 @@ extern void port_coroutine_yield(void);
 #include "gm/gmremixmode.h"
 #include "gm/gmremixstamina.h"
 #include "sc/scremixtournament.h"
+#include "sc/sc1pmode/sc1premix1p.h"
+#include "sc/sc1pmode/sc1premixallstar.h"
 #include "mn/mnplayers/mnremixteams.h"
 #include "mn/mnplayers/mnremixteamsrules.h"
 #endif
@@ -986,6 +988,15 @@ void scManagerRunLoop(sb32 arg)
 			gSCManagerSceneData.bonus_fkind = f;
 			port_log("SSB64: SSB64_SPGAME_FKIND override → fkind=%d\n", f);
 		}
+#if defined(PORT) && defined(REGION_REMIX)
+		/* The 1P CSS draws the Remix 1P path and the All-Star run on START; a boot straight into the 1P game never passes
+		 * through it, and without the draw both modes count as inactive. Each call returns at once in any other mode. */
+		if (gSCManagerSceneData.scene_curr == nSCKind1PGame)
+		{
+			sc1PRemix1PRandomize();
+			sc1PRemixAllstarRandomize();
+		}
+#endif
 		/* SSB64_START_SCENE=61 (Auto-Demo) never passes through the title, so
 		 * the SSB64_DEMO_FKINDS override is applied here too. */
 		gSCManagerSceneData.demo_fkind[0] = remix_debug_demo_fkind(0, gSCManagerSceneData.demo_fkind[0]);
@@ -1289,7 +1300,6 @@ void scManagerRunLoop(sb32 arg)
 		 * size timers, stopwatch speed). Reset it at the same boundary so
 		 * no effect leaks into CSS / the next match. */
 		itRemixClearActiveItems();
-		ftRemixKirbyHatsClearCache();
 		gmRemixModeSceneClear();
 #endif
 		switch (gSCManagerSceneData.scene_curr)

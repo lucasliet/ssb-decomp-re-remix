@@ -2777,6 +2777,9 @@ void sc1PGameFuncStart(void)
         plns = dFTManagerDataFiles[nFTKindNess];
 
         lbRelocGetExternHeapFile((uintptr_t)ll_230_FileID, syTaskmanMalloc(lbRelocGetFileSize((uintptr_t)ll_230_FileID), 0x10));
+#if defined(PORT) && defined(REGION_REMIX)
+        sc1PRemix1PLoadKirbyPowerFiles();
+#endif
         efParticleGetLoadBankID
         (
             plns->particles_script_lo, 
