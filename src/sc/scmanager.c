@@ -1300,7 +1300,6 @@ void scManagerRunLoop(sb32 arg)
 		 * size timers, stopwatch speed). Reset it at the same boundary so
 		 * no effect leaks into CSS / the next match. */
 		itRemixClearActiveItems();
-		gmRemixModeSceneClear();
 #endif
 		switch (gSCManagerSceneData.scene_curr)
 		{

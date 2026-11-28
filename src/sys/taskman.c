@@ -1408,10 +1408,14 @@ void syTaskmanStartTask(SYTaskmanSetup *tsetup)
 			extern void efManagerPortClearFileRefs(void);
 			efManagerPortClearFileRefs();
 #ifdef REGION_REMIX
-			/* Kirby's hat files load on first use into this arena; the 1P run goes from the title card to the stage
-			 * without passing through scManagerRunLoop (docs/bugs/remix_1p_kirby_team_hat_cache_2026-11-27.md). */
+			/* Kirby's hat files, the Remix sprite files, the text layer routes and the Input Display blocks load on
+			 * first use into this arena; the 1P run goes from one task to the next without passing through
+			 * scManagerRunLoop (docs/bugs/remix_1p_kirby_team_hat_cache_2026-11-27.md,
+			 * docs/bugs/remix_1p_sprite_file_cache_2026-11-28.md). */
 			extern void ftRemixKirbyHatsClearCache(void);
+			extern void gmRemixModeSceneClear(void);
 			ftRemixKirbyHatsClearCache();
+			gmRemixModeSceneClear();
 #endif
 		}
 	}
