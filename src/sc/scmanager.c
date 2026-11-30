@@ -1294,13 +1294,6 @@ void scManagerRunLoop(sb32 arg)
 		 * the union from scratch. */
 		memset(&gGRCommonStruct, 0, sizeof(gGRCommonStruct));
 #endif
-#ifdef REGION_REMIX
-		/* Item.asm clear_active_custom_items_: Remix item effects carry
-		 * per-port state that outlives their GObjs (cloak flags, mushroom
-		 * size timers, stopwatch speed). Reset it at the same boundary so
-		 * no effect leaks into CSS / the next match. */
-		itRemixClearActiveItems();
-#endif
 		switch (gSCManagerSceneData.scene_curr)
 		{
 			case nSCKindNoController:

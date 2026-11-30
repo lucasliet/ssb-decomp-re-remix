@@ -1409,13 +1409,16 @@ void syTaskmanStartTask(SYTaskmanSetup *tsetup)
 			efManagerPortClearFileRefs();
 #ifdef REGION_REMIX
 			/* Kirby's hat files, the Remix sprite files, the text layer routes and the Input Display blocks load on
-			 * first use into this arena; the 1P run goes from one task to the next without passing through
-			 * scManagerRunLoop (docs/bugs/remix_1p_kirby_team_hat_cache_2026-11-27.md,
+			 * first use into this arena, and the active Remix items (Item.asm clear_active_custom_items_) keep GObjs
+			 * and fighters of it; the 1P run goes from one task to the next without passing through scManagerRunLoop
+			 * (docs/bugs/remix_1p_kirby_team_hat_cache_2026-11-27.md,
 			 * docs/bugs/remix_1p_sprite_file_cache_2026-11-28.md). */
 			extern void ftRemixKirbyHatsClearCache(void);
 			extern void gmRemixModeSceneClear(void);
+			extern void itRemixClearActiveItems(void);
 			ftRemixKirbyHatsClearCache();
 			gmRemixModeSceneClear();
+			itRemixClearActiveItems();
 #endif
 		}
 	}

@@ -14,6 +14,7 @@ extern void* func_800269C0_275C0(u16);
 #ifdef PORT
 extern float port_widescreen_clip_x_scale(void);
 #include "fighter_registry.h"
+#include "mn/mnvsmode/mnvsresultsspotrules.h"
 #endif
 #ifdef REGION_REMIX
 extern s32 mnRemixResultsGetWinBGM(s32 fkind);
@@ -1126,10 +1127,15 @@ s32 mnVSResultsGetPlayerCountAhead(s32 player)
 // 0x80133810
 s32 mnVSResultsGetSpot(s32 player)
 {
+#ifdef PORT
+	/* aheads is read below its first word in a team battle (docs/bugs/vsresults_team_spot_oob_2026-11-30.md) */
+	return mnVSResultsSpotRulesGet(sMNVSResultsPlaces[player], mnVSResultsGetPlayerCountAhead(player), mnVSResultsGetPlayerCountPlace(sMNVSResultsPlaces[player]));
+#else
 	sb32 aheads[/* */] = { 0, 0, 1, 1 };
 	sb32 places[/* */] = { 0, 0, 1, 1, 1 };
 
 	return sMNVSResultsPlaces[player] + aheads[sMNVSResultsPlaces[player] - mnVSResultsGetPlayerCountAhead(player)] + places[mnVSResultsGetPlayerCountPlace(sMNVSResultsPlaces[player])];
+#endif
 }
 
 // 0x801338EC
