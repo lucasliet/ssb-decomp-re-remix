@@ -18,9 +18,6 @@
 #define FTREMIX_AI_WEIGHT_LEVEL 10
 #define FTREMIX_AI_WEIGHT_TABLE_ENTRY_BYTES 4
 
-/* AI.asm weight_attack_options reads the shieldstun frames (float) of the opponent at N64 0x0B34. */
-#define FTREMIX_AI_WEIGHT_N64_SHIELDSTUN 0x0B34
-
 sb32 ftRemixAiWeightAttackOptionsApplies(FTStruct *fp)
 {
     return fp->level == FTREMIX_AI_WEIGHT_LEVEL;
@@ -118,7 +115,8 @@ static f32 ftRemixAiWeightComboChanceFor(FTStruct *target_fp, s32 hit_frame, f32
         return ftRemixAiWeightNotComboChance(hit_frame, chance);
     }
     hitstun_left = ftRemixAiWeightTargetHitstunLeft(target_fp, hit_frame);
-    shieldstun_frames = ftRemixAiWeightRulesTruncFrames(*ftRemixFighterFloat(target_fp, FTREMIX_AI_WEIGHT_N64_SHIELDSTUN));
+    /* AI.asm weight_attack_options: the shieldstun frames of the opponent, N64 0x0B34 (docs/bugs/remix_status_word_lp64_overlap_2026-11-30.md) */
+    shieldstun_frames = ftRemixAiWeightRulesTruncFrames(target_fp->status_vars.common.guard.setoff_frames);
     if (ftRemixAiWeightRulesIsCombo(hit_frame, TRUE, hitstun_left, target_fp->status_id, shieldstun_frames))
     {
         return ftRemixAiWeightComboCommitChance(target_fp, hit_frame, chance);

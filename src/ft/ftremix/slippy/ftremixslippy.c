@@ -4,8 +4,9 @@
  *
  * Neutral special: temp variable 1 (motion_vars flag0, set by command 5C0000XX)
  * requests one laser, which is the vanilla Fox blaster descriptor with Slippy's
- * file 6. Up special and down special keep their frame counters in the Fox
- * status_vars words 0x0B20..0x0B28, read through ftremixfields.h.
+ * file 6. Up special keeps its frame counters in the Fox status_vars words
+ * 0x0B20..0x0B28, read through ftremixfields.h. Down special shares vanilla Fox's
+ * reflector routines, so it uses their named fields.
  */
 
 #ifdef PORT
@@ -51,7 +52,7 @@ enum
 /* Remix scratch words in FTStruct status_vars (N64 offsets). */
 #define SLIPPY_WORD_USP_ANGLE 0x0B20
 #define SLIPPY_WORD_USP_DURATION 0x0B24
-#define SLIPPY_WORD_TIMER 0x0B28                    /* USP frame counter, DSP gravity delay */
+#define SLIPPY_WORD_TIMER 0x0B28                    /* USP frame counter */
 
 /* SlippyNSP.laser_stage_setting_: fills the blaster descriptor with Slippy's file 6 and the vanilla Fox blaster procs. */
 static void ftRemixSlippyNSPFillLaserDesc(WPDesc *laser_desc, FTStruct *fp)
@@ -205,12 +206,13 @@ static void ftRemixSlippyUSPProcPhysics(GObj *fighter_gobj)
     ftFoxSpecialHiUpdateModelPitch(fighter_gobj);
 }
 
-/* SlippyDSP.air_physics_ (ProcPhysics of the down special): Fox's aerial down special physics with SLIPPY_DSP_AIR_GRAVITY. */
+/* SlippyDSP.air_physics_ (ProcPhysics of the down special): Fox's aerial down special physics with SLIPPY_DSP_AIR_GRAVITY.
+ * The delay (N64 0x0B28) sits after a pointer, so that offset is effect_gobj on LP64 (docs/bugs/remix_status_word_lp64_overlap_2026-11-30.md). */
 static void ftRemixSlippyDSPProcPhysics(GObj *fighter_gobj)
 {
     FTStruct *fp = ftGetStruct(fighter_gobj);
     FTAttributes *attr = fp->attr;
-    s32 *gravity_delay = ftRemixFighterWord(fp, SLIPPY_WORD_TIMER);
+    s32 *gravity_delay = &fp->status_vars.fox.speciallw.gravity_delay;
 
     if (*gravity_delay != 0)
     {

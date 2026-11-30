@@ -28,8 +28,6 @@ enum
     nFTRemixSSonicDSPFoxReflectorStartAir = 0x0F1
 };
 
-/* N64 status word that holds the gravity delay (asm `sw t0, 0x0B28(v1)`). */
-#define SSONIC_DSP_N64_GRAVITY_DELAY 0x0B28
 #define SSONIC_DSP_GRAVITY_DELAY 10
 /* 1.25F (0x3FA00000). */
 #define SSONIC_DSP_SPEED_MULTIPLIER 1.25F
@@ -128,7 +126,8 @@ static void ftRemixSSonicDSPResetVars(FTStruct *fp)
     fp->motion_vars.flags.flag0 = 0;
     fp->motion_vars.flags.flag1 = 0;
     fp->motion_vars.flags.flag2 = 0;
-    *ftRemixFighterWord(fp, SSONIC_DSP_N64_GRAVITY_DELAY) = SSONIC_DSP_GRAVITY_DELAY;
+    /* N64 0x0B28, read by Fox's aerial down special physics (docs/bugs/remix_status_word_lp64_overlap_2026-11-30.md) */
+    fp->status_vars.fox.speciallw.gravity_delay = SSONIC_DSP_GRAVITY_DELAY;
 }
 
 /**
