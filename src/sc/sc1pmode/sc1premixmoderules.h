@@ -70,6 +70,17 @@ typedef struct SC1PRemixMultimanKos
 extern int sc1PRemixSlotIsCpuMasterHand(int pkind, int fkind);
 
 /**
+ * Whether the defeat of a Master Hand wins the stage (camera, wallpaper and end of the match). Only the enemy of the 1P
+ * final stage does; the sequence reads the final stage wallpaper, so any other Master Hand loses a stock instead.
+ *
+ * @param is_1p_game Non-zero in a 1P Game match.
+ * @param is_boss_stage Non-zero on the 1P final stage.
+ * @param is_enemy Non-zero when the Master Hand is an enemy of the stage.
+ * @return Non-zero when the defeat ends the stage.
+ */
+extern int sc1PRemixMasterHandEndsStage(int is_1p_game, int is_boss_stage, int is_enemy);
+
+/**
  * Whether the mode is one of the horde modes (Multi-Man and Cruel Multi-Man), which fight endless Fighting Polygons in the
  * Duel Zone with one stock, no items and no team attack.
  *

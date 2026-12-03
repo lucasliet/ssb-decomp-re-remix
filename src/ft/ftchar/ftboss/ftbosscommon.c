@@ -3,6 +3,9 @@
 #include <sc/sc1pmode/sc1pgame.h>
 #if defined(PORT) && defined(REGION_REMIX)
 #include "sc/sc1pmode/sc1premix1p.h"
+#include "sc/sc1pmode/sc1premixmoderules.h"
+#include <ft/ftcommon/ftcommonfunctions.h>
+#include <ft/ftparam.h>
 #endif
 #include <sc/scmanager.h>
 #include <sys/debug.h>
@@ -236,6 +239,38 @@ static void ftBossCommonSetGigaDefeatStatus(GObj *fighter_gobj)
     ftMainSetStatus(fighter_gobj, FTBOSS_REMIX_GIGA_DEFEAT_STATUS, 0.0F, 1.0F, FTSTATUS_PRESERVE_NONE);
 }
 
+/** TRUE when the defeat of fp is the end of the 1P final stage. */
+static sb32 ftBossCommonDefeatEndsStage(FTStruct *fp)
+{
+    return sc1PRemixMasterHandEndsStage(gSCManagerBattleState->game_type == nSCBattleGameType1PGame,
+                                        gSCManagerSceneData.spgame_stage == nSC1PGameStageBoss,
+                                        gSCManagerBattleState->players[fp->player].is_spgame_enemy);
+}
+
+/** The appear status sets the target; the respawn sets it again for a Master Hand that never ran it, as the AI reads it. */
+static void ftBossCommonSetRespawnTarget(GObj *fighter_gobj)
+{
+    FTStruct *fp = ftGetStruct(fighter_gobj);
+    GObj *target_gobj = gGCCommonLinks[nGCCommonLinkIDFighter];
+
+    if (target_gobj == fighter_gobj)
+    {
+        target_gobj = target_gobj->link_next;
+    }
+    fp->passive_vars.boss.p->target_gobj = target_gobj;
+}
+
+void ftBossCommonRespawn(GObj *fighter_gobj)
+{
+    FTStruct *fp = ftGetStruct(fighter_gobj);
+
+    ftBossCommonSetRespawnTarget(fighter_gobj);
+    ftBossWaitSetStatus(fighter_gobj);
+    /* A human Master Hand only moves with the stick, so it starts at the wait position, not at the rebirth height. */
+    DObjGetStruct(fighter_gobj)->translate.vec.f = fp->status_vars.boss.wait.pos;
+    ftParamSetTimedHitStatusInvincible(fp, FTCOMMON_REBIRTH_INVINCIBLE_FRAMES);
+}
+
 // 0x801586A0
 void ftBossCommonUpdateDamageStats(GObj *fighter_gobj)
 {
@@ -248,6 +283,16 @@ void ftBossCommonUpdateDamageStats(GObj *fighter_gobj)
     {
         if (fp->percent_damage >= hit_points)
         {
+            /* The N64 starts the final stage defeat sequence for any Master Hand, which crashes off that stage. */
+            if ((is_giga == FALSE) && (ftBossCommonDefeatEndsStage(fp) == FALSE))
+            {
+                /* Damage never takes a stock in Training. */
+                if (gSCManagerBattleState->game_type != nSCBattleGameTypeTraining)
+                {
+                    ftCommonDeadDownSetStatus(fighter_gobj);
+                }
+                return;
+            }
             sc1PGameBossDefeatInitInterface(fighter_gobj);
 
             if (is_giga != FALSE)

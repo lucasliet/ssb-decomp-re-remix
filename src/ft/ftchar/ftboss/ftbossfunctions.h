@@ -21,6 +21,10 @@ extern void ftBossCommonSetUseFogColor(GObj* fighter_gobj);
 extern void ftBossCommonSetDisableFogColor(GObj* fighter_gobj);
 extern void ftBossCommonSetDefaultLineID(GObj* fighter_gobj);
 extern void ftBossCommonUpdateDamageStats(GObj* fighter_gobj);
+#if defined(PORT) && defined(REGION_REMIX)
+/** Puts a Master Hand that lost a stock back in play; it has none of the rebirth platform animations. */
+extern void ftBossCommonRespawn(GObj* fighter_gobj);
+#endif
 
 // Unk
 extern void ftBossDefaultProcInterrupt(GObj* fighter_gobj);

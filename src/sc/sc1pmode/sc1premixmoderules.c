@@ -87,6 +87,11 @@ int sc1PRemixSlotIsCpuMasterHand(int pkind, int fkind)
     return ((((pkind & 0xFF) << 8) | (fkind & 0xFF)) == SC1PREMIX_CPU_BOSS_SLOT) ? 1 : 0;
 }
 
+int sc1PRemixMasterHandEndsStage(int is_1p_game, int is_boss_stage, int is_enemy)
+{
+    return ((is_1p_game != 0) && (is_boss_stage != 0) && (is_enemy != 0)) ? 1 : 0;
+}
+
 int sc1PRemixMultimanRestartsRun(int is_reset)
 {
     return (is_reset != 0) ? 1 : 0;

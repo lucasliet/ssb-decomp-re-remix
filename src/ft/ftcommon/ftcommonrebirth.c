@@ -7,6 +7,7 @@
 #ifdef REGION_REMIX
 #include "ft/ftremix/ftremixhooks.h"
 #include "gm/gmremixtagteam.h"
+#include <ft/ftchar/ftboss/ftbossfunctions.h>
 #endif
 
 // // // // // // // // // // // //
@@ -79,6 +80,13 @@ loop: // This makes no sense
 
     ftManagerInitFighter(this_gobj, &rebirth_vars);
     ifCommonPlayerDamageStopBreakAnim(this_fp);
+#if defined(PORT) && defined(REGION_REMIX)
+    if (this_fp->fkind == nFTKindBoss)
+    {
+        ftBossCommonRespawn(this_gobj);
+        return;
+    }
+#endif
     mpCommonSetFighterGround(this_fp);
 
     this_fp->coll_data.floor_line_id = -2;
