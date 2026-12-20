@@ -100,7 +100,7 @@ sb32 ftCommonKneeBendCheckButtonTap(FTStruct *fp)
 s32 ftCommonKneeBendGetInputTypeCommon(FTStruct *fp)
 {
 #ifdef PORT
-    sb32 tap_jump_disabled = port_enhancement_tap_jump_disabled(fp->player);
+    sb32 tap_jump_disabled = port_enhancement_tap_jump_disabled_for_fighter(fp->player, fp->pkind == nFTPlayerKindMan);
 #else
     sb32 tap_jump_disabled = FALSE;
 #endif
@@ -144,7 +144,7 @@ sb32 ftCommonKneeBendCheckInterruptCommon(GObj *fighter_gobj)
 s32 ftCommonKneeBendGetInputTypeRun(FTStruct *fp)
 {
 #ifdef PORT
-    sb32 tap_jump_disabled = port_enhancement_tap_jump_disabled(fp->player);
+    sb32 tap_jump_disabled = port_enhancement_tap_jump_disabled_for_fighter(fp->player, fp->pkind == nFTPlayerKindMan);
 #else
     sb32 tap_jump_disabled = FALSE;
 #endif
