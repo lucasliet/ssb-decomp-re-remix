@@ -60,4 +60,9 @@ int ftRemixMainWeaponHitLr(int weapon_kind, int weapon_lr, float vel_x)
     return (read_value < 0.0F) ? +1 : -1;
 }
 
+int ftRemixMainSuppressPolygonCssVoice(int fkind, int is_selection_pose, int is_voice)
+{
+    return is_selection_pose && is_voice && (fkind >= REMIX_ID_NMARIO) && (fkind <= REMIX_ID_NNESS);
+}
+
 #endif

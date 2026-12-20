@@ -47,6 +47,15 @@ extern int ftRemixMainMarinaThrownFile(int victim_fkind);
  */
 extern int ftRemixMainWeaponHitLr(int weapon_kind, int weapon_lr, float vel_x);
 
+/**
+ * Checks whether a selection pose should skip a voice inherited from the base fighter.
+ * @param fkind Fighter playing the motion.
+ * @param is_selection_pose Whether the fighter is showing a selection pose in the CSS.
+ * @param is_voice Whether the motion event plays a voice FGM.
+ * @return Nonzero for a voice in an original Polygon's selection pose.
+ */
+extern int ftRemixMainSuppressPolygonCssVoice(int fkind, int is_selection_pose, int is_voice);
+
 #endif
 
 #endif

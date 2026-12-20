@@ -6,18 +6,28 @@
 
 #include <sc/scmanager.h>
 #include <sc/sctypes.h>
+#include <sc/sc1pmode/sc1pmanager.h>
 #include "gm/gmremixpanel.h"
+#include "gm/gmremixpanelrules.h"
 #include "gm/gmremixtoggle.h"
 
 /**
- * Value of a panel option for a port. In the Bonus and 1P Game modes only the human port keeps its values: the asm
- * clears the panel of the CPU ports before those modes (css/X.asm clear_settings_for_1p_).
+ * Reads a port's panel option. Classic Co-op also keeps the chosen CPU ally's settings.
+ * @param option Panel option id.
+ * @param player Fighter's port.
+ * @return Saved value for an eligible port, or zero for a game-assigned CPU in 1P.
  */
 s32 gmRemixPanelGet(s32 option, s32 player)
 {
     if (gmRemixToggleModeIsGuarded() && (gSCManagerBattleState->players[player].pkind != nFTPlayerKindMan))
     {
-        return 0;
+        const SCPlayerData *slot = &gSCManagerBattleState->players[player];
+        s32 coop_player = sc1PManagerIsCoopActive() ? gSCManagerSceneData.coop_player2 : -1;
+
+        if ((slot->pkind != nFTPlayerKindCom) || !gmRemixPanelIsSelectedCpuAlly(player, coop_player, slot->is_spgame_enemy))
+        {
+            return 0;
+        }
     }
     return remix_panel_get(option, player);
 }
