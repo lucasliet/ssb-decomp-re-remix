@@ -2,7 +2,6 @@
 #include <wp/weapon.h>
 #include <it/item.h>
 #include <gr/ground.h>
-#include <gm/gmsound.h>
 #include <sc/scene.h>
 #ifdef REGION_REMIX
 #include "ft/ftremix/ftremixreflect.h"
@@ -432,30 +431,16 @@ void ftMainParseMotionEvent(GObj *fighter_gobj, FTStruct *fp, FTMotionScript *ms
         break;
 
     case nFTMotionEventPlayFGM:
-    {
-        u16 fgm = ftMotionEventCastAdvance(ms, FTMotionEventDefault)->value;
-
-        if (fp->is_muted)
+        if (!(fp->is_muted))
         {
-            break;
-        }
-#if defined(PORT) && defined(REGION_REMIX)
-        s32 scene = gSCManagerSceneData.scene_curr;
-        sb32 is_selection_pose = (scene >= nSCKindPlayersVS) && (scene <= nSCKind1PBonus2Players) &&
-                                  (fp->status_id >= nFTDemoStatusWin1) && (fp->status_id <= nFTDemoStatusWin4);
-        sb32 is_voice = (fgm >= nSYAudioVoiceMBallDogasAppear) && (fgm <= nSYAudioVoicePublicClapS);
-
-        if (ftRemixMainSuppressPolygonCssVoice(fp->fkind, is_selection_pose, is_voice))
-        {
-            break;
-        }
-#endif
 #ifdef REGION_REMIX
-        fgm = ftRemixJapaneseMotionSoundFgm(fp, ftRemixSFXReplaceMotionSound(ftRemixSonicClassicPlayFgm(fp, fgm)));
+            func_800269C0_275C0(ftRemixJapaneseMotionSoundFgm(fp, ftRemixSFXReplaceMotionSound(ftRemixSonicClassicPlayFgm(fp, ftMotionEventCastAdvance(ms, FTMotionEventDefault)->value))));
+#else
+            func_800269C0_275C0(ftMotionEventCastAdvance(ms, FTMotionEventDefault)->value);
 #endif
-        func_800269C0_275C0(fgm);
+        }
+        else ftMotionEventAdvance(ms, FTMotionEventDefault);
         break;
-    }
 
     case nFTMotionEventPlayLoopSFXStoreInfo:
         if (!(fp->is_muted))

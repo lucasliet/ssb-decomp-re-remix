@@ -60,9 +60,35 @@ int ftRemixMainWeaponHitLr(int weapon_kind, int weapon_lr, float vel_x)
     return (read_value < 0.0F) ? +1 : -1;
 }
 
-int ftRemixMainSuppressPolygonCssVoice(int fkind, int is_selection_pose, int is_voice)
+FTRemixMenuScript ftRemixMainPolygonMenuScript(int fkind, int action)
 {
-    return is_selection_pose && is_voice && (fkind >= REMIX_ID_NMARIO) && (fkind <= REMIX_ID_NNESS);
+    if (action == 0xE && (fkind == REMIX_ID_NMARIO || fkind == REMIX_ID_NLUIGI))
+    {
+        return nFTRemixMenuScriptNone;
+    }
+    if (action < 1 || action > 4)
+    {
+        return nFTRemixMenuScriptInherit;
+    }
+    switch (fkind)
+    {
+    case REMIX_ID_NMARIO:
+    case REMIX_ID_NFOX:
+    case REMIX_ID_NCAPTAIN:
+        return nFTRemixMenuScriptNone;
+    case REMIX_ID_NDONKEY:
+        return action == 1 ? nFTRemixMenuScriptNone : nFTRemixMenuScriptInherit;
+    case REMIX_ID_NYOSHI:
+        return action <= 3 ? nFTRemixMenuScriptNone : nFTRemixMenuScriptInherit;
+    case REMIX_ID_NLUIGI:
+        return (action == 1 || action == 4) ? nFTRemixMenuScriptLuigi : nFTRemixMenuScriptNone;
+    case REMIX_ID_NNESS:
+        return action >= 3 ? nFTRemixMenuScriptNess : nFTRemixMenuScriptInherit;
+    case REMIX_ID_NLINK:
+        return action == 2 ? nFTRemixMenuScriptLink : nFTRemixMenuScriptInherit;
+    default:
+        return nFTRemixMenuScriptInherit;
+    }
 }
 
 #endif

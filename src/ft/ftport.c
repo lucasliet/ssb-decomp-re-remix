@@ -32,6 +32,7 @@
 #include "remix/remix_ram_image.h"
 #ifdef REGION_REMIX
 #include "ft/ftremix/ftremixhooks.h"
+#include "ft/ftremix/ftremixmainrules.h"
 #endif
 #include "bridge/lbreloc_figatree.h"
 #include "ft/ftremix/ftremix.h"
@@ -514,6 +515,48 @@ int port_fighter_set_attributes_offset(int fkind, uint32_t o_attributes)
 /* Row counts of the menu motion arrays rebuilt by port_fighter_copy_menu_motions, one per vanilla fkind. */
 static s32 sFTPortMenuMotionCounts[nFTKindEnumCount];
 
+#ifdef REGION_REMIX
+/** Applies the Remix menu commands to the target's private rows, keeping animations and flags. */
+static void ftPortPatchPolygonMenuScripts(s32 fkind, FTMotionDesc *rows, u32 count)
+{
+    static const u32 luigi_victory[] = {
+        ftMotionCommandLoopBegin(3), ftMotionPlayFGM(43), ftMotionCommandWaitAsync(12), ftMotionCommandLoopEnd(),
+        ftMotionCommandWaitAsync(46),
+        ftMotionCommandLoopBegin(3), ftMotionPlayFGM(43), ftMotionCommandWaitAsync(12), ftMotionCommandLoopEnd(),
+        ftMotionCommandEnd()
+    };
+    static const u32 ness_victory[] = { ftMotionCommandSetModelPartID(17, 0), ftMotionCommandEnd() };
+    static const u32 link_victory[] = {
+        ftMotionCommandWaitAsync(5), ftMotionPlayVoice(728), ftMotionPlayFGM(259),
+        ftMotionCommandEffect(11, 31, 0, 0, 0, 180, 0, 0, 0),
+        ftMotionCommandWaitAsync(90), ftMotionPlayFGM(264),
+        ftMotionCommandEffect(11, 31, 0, 0, 0, 180, 0, 0, 0),
+        ftMotionCommandEnd()
+    };
+
+    for (u32 action = 0; action < count; action++)
+    {
+        switch (ftRemixMainPolygonMenuScript(fkind, action))
+        {
+        case nFTRemixMenuScriptNone:
+            rows[action].offset = 0x80000000u;
+            break;
+        case nFTRemixMenuScriptLuigi:
+            rows[action].offset = (intptr_t)luigi_victory;
+            break;
+        case nFTRemixMenuScriptNess:
+            rows[action].offset = (intptr_t)ness_victory;
+            break;
+        case nFTRemixMenuScriptLink:
+            rows[action].offset = (intptr_t)link_victory;
+            break;
+        case nFTRemixMenuScriptInherit:
+            break;
+        }
+    }
+}
+#endif
+
 int port_fighter_copy_menu_motions(int target_fkind, int base_fkind, uint32_t begin, uint32_t count)
 {
     FTData *target = port_fighter_data(target_fkind);
@@ -542,6 +585,9 @@ int port_fighter_copy_menu_motions(int target_fkind, int base_fkind, uint32_t be
     memset(rows, 0, size * sizeof(FTMotionDesc));
     memcpy(rows, target->submotion->motion_desc, target_count * sizeof(FTMotionDesc));
     memcpy(&rows[begin], &base->submotion->motion_desc[begin], count * sizeof(FTMotionDesc));
+#ifdef REGION_REMIX
+    ftPortPatchPolygonMenuScripts(target_fkind, rows, size);
+#endif
 
     sFTPortMenuMotionCounts[target_fkind] = (s32)size;
     target->submotion = (FTMotionDescArray *)rows;
