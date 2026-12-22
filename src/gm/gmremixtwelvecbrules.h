@@ -284,6 +284,18 @@ extern int32_t gmRemixTwelveCBResetControllerPort(int32_t pausing_port, int32_t 
  */
 extern char gmRemixTwelveCBResetRequesterDigit(int32_t port);
 
+/** Frames port 3 or 4 holds B on the character select to go back to the VS menu (check_p3_and_p4_back_ NUM_FRAMES). */
+#define GMREMIX_TWELVECB_BACK_HOLD_FRAMES 45
+
+/**
+ * Counts the frames a closed port holds B (check_p3_and_p4_back_); releasing it starts over.
+ *
+ * @param held_frames Counter of the port, updated here.
+ * @param is_held Non-zero while the port holds B.
+ * @return 1 when the screen must go back, else 0.
+ */
+extern int32_t gmRemixTwelveCBStepBackHold(int32_t *held_frames, int32_t is_held);
+
 #endif
 
 #endif

@@ -486,4 +486,11 @@ char gmRemixTwelveCBResetRequesterDigit(int32_t port)
     return (char)('1' + port);
 }
 
+int32_t gmRemixTwelveCBStepBackHold(int32_t *held_frames, int32_t is_held)
+{
+    *held_frames = (is_held != 0) ? (*held_frames + 1) : 0;
+
+    return (*held_frames >= GMREMIX_TWELVECB_BACK_HOLD_FRAMES) ? 1 : 0;
+}
+
 #endif

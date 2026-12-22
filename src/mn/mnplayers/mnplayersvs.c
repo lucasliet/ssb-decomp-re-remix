@@ -7236,6 +7236,36 @@ static void mnPlayersVSHideClosedSlots(void)
 }
 #endif
 
+#if defined(PORT) && defined(REGION_REMIX)
+/**
+ * Lets ports 3 and 4 hold B to leave the 12-Character Battle character select (TwelveCharBattle.asm check_p3_and_p4_back_): their
+ * slots are closed, so they have no cursor to run mnPlayersVSDetectBack.
+ */
+static void mnPlayersVSTwelveCBCheckClosedPortsBack(void)
+{
+	static s32 held_frames[GMCOMMON_PLAYERS_MAX];
+	s32 player;
+
+	if (gmRemixTwelveCBIsActive() == FALSE)
+	{
+		return;
+	}
+	for (player = 0; player < GMCOMMON_PLAYERS_MAX; player++)
+	{
+		if (mnPlayersVSIsSlotClosed(player) == FALSE)
+		{
+			continue;
+		}
+		if (gmRemixTwelveCBStepBackHold(&held_frames[player], gSYControllerDevices[player].button_hold & B_BUTTON) != 0)
+		{
+			memset(held_frames, 0, sizeof(held_frames));
+			mnPlayersVSBackToVSMode();
+			return;
+		}
+	}
+}
+#endif
+
 void mnPlayersVSFuncRun(GObj *gobj)
 {
 	s32 gkinds_num;
@@ -7247,6 +7277,7 @@ void mnPlayersVSFuncRun(GObj *gobj)
 #endif
 #if defined(PORT) && defined(REGION_REMIX)
 	mnPlayersVSTwelveCBFrameUpdate();
+	mnPlayersVSTwelveCBCheckClosedPortsBack();
 	mnPlayersVSStockModeFrameUpdate();
 	mnPlayersVSRemixIndicatorsFrameUpdate();
 	mnPlayersVSRemixPanelMenuFrameUpdate();
