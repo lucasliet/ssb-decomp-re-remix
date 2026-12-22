@@ -16,6 +16,9 @@ extern char *getenv(const char *name);
 extern int atoi(const char *str);
 extern float port_widescreen_clip_x_scale(void);
 #include "fighter_registry.h"
+#include "mn/mnplayers/mnplayerscoop.h"
+#include "mn/mnplayers/mnplayerscooprules.h"
+extern int port_classic_coop_context(void);
 #endif
 #ifdef REGION_REMIX
 #include "remix/remix_css_data.h"
@@ -151,6 +154,25 @@ static s32 mnPlayersVSGetPanelIndex(s32 player)
 }
 #else
 #define mnPlayersVSGetPanelIndex(player) (player)
+#endif
+
+#ifdef PORT
+/**
+ * Whether a slot takes no player on this screen: slots 3 and 4 in Classic Co-op and in the 12-Character Battle
+ * (TwelveCharBattle.asm ignore_ports_3_and_4_ and skip_rendering_panels_3_and_4_).
+ */
+static sb32 mnPlayersVSIsSlotClosed(s32 player)
+{
+	sb32 is_two_player_screen = (port_classic_coop_context() != 0) ? TRUE : FALSE;
+
+#ifdef REGION_REMIX
+	if (gmRemixTwelveCBIsActive() != FALSE)
+	{
+		is_two_player_screen = TRUE;
+	}
+#endif
+	return mnPlayersCoopRulesIsSlotClosed(is_two_player_screen, player);
+}
 #endif
 
 #if defined(PORT) && defined(REGION_REMIX)
@@ -2547,6 +2569,13 @@ void mnPlayersVSMakeStockSelect(s32 number)
 	intptr_t selector_offset = llMNPlayersCommonStockSelectorSprite;
 #endif
 
+#ifdef PORT
+	if (port_classic_coop_context())
+	{
+		mnPlayersCoopMakeValue(MNPLAYERSCOOP_OPTION_STOCK, number);
+		return;
+	}
+#endif
 	if (sMNPlayersVSGameRuleGObj != NULL)
 	{
 		gcEjectGObj(sMNPlayersVSGameRuleGObj);
@@ -2621,188 +2650,20 @@ void mnPlayersVSMakeWallpaper(void)
 }
 
 #ifdef PORT
-/* // // // // // // // // // // // // // // // // // // // // // // // //
- * Classic Co-op — difficulty selector for the classic-context VS CSS.
- * Mirrors mnPlayers1PGameMakeLevel / MakeLevelOption (mnplayers1pgame.c),
- * relocated into the header row where the FFA/Team-Battle toggle normally
- * sits (team battle is forced off in classic context). Text sprites come
- * from dMNPlayersVSFileIDs[7]; arrows from the shared common file [0].
- * // // // // // // // // // // // // // // // // // // // // // // // */
-
-static GObj *sMNPlayersVSClassicLevelGObj;
 static s32 sMNPlayersVSClassicLevelValue;
 
-void mnPlayersVSMakeClassicLevel(s32 level)
-{
-	GObj *gobj;
-	SObj *sobj;
-
-	intptr_t offsets[/* */] =
-	{
-		llMNPlayersDifficultyVeryEasyTextSprite,
-		llMNPlayersDifficultyEasyTextSprite,
-		llMNPlayersDifficultyNormalTextSprite,
-		llMNPlayersDifficultyHardTextSprite,
-		llMNPlayersDifficultyVeryHardTextSprite
-	};
-	/* Same per-glyph centering deltas as the 1P CSS table (x 204..219 around
-	 * arrows at 194/269), shifted to arrows at 47/122 in the header row. */
-	Vec2f pos[/* */] =
-	{
-		{ 57.0F, 24.0F },
-		{ 72.0F, 24.0F },
-		{ 62.0F, 24.0F },
-		{ 72.0F, 24.0F },
-		{ 58.0F, 24.0F }
-	};
-	SYColorRGB colors[/* */] =
-	{
-		{ 0x41, 0x6F, 0xE4 },
-		{ 0x8D, 0xBB, 0x5A },
-		{ 0xE4, 0xBE, 0x41 },
-		{ 0xE4, 0x78, 0x41 },
-		{ 0xE4, 0x41, 0x41 }
-	};
-
-	if (sMNPlayersVSClassicLevelGObj != NULL)
-	{
-		gcEjectGObj(sMNPlayersVSClassicLevelGObj);
-	}
-	sMNPlayersVSClassicLevelGObj = gobj = gcMakeGObjSPAfter(0, NULL, 25, GOBJ_PRIORITY_DEFAULT);
-	gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 26, GOBJ_PRIORITY_DEFAULT, ~0);
-
-	sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[7], offsets[level]));
-	sobj->sprite.attr &= ~SP_FASTCOPY;
-	sobj->sprite.attr |= SP_TRANSPARENT;
-	sobj->pos.x = pos[level].x;
-	sobj->pos.y = pos[level].y;
-	sobj->sprite.red = colors[level].r;
-	sobj->sprite.green = colors[level].g;
-	sobj->sprite.blue = colors[level].b;
-}
-
-void mnPlayersVSClassicLevelThreadUpdate(GObj *gobj)
-{
-	SObj *sobj;
-	s32 blink_wait = 10;
-
-	while (TRUE)
-	{
-		blink_wait--;
-
-		if (blink_wait == 0)
-		{
-			blink_wait = 10;
-			gobj->flags = (gobj->flags == GOBJ_FLAG_HIDDEN) ? GOBJ_FLAG_NONE : GOBJ_FLAG_HIDDEN;
-		}
-		if (sMNPlayersVSClassicLevelValue == nSC1PGameDifficultyVeryEasy)
-		{
-			sobj = mnPlayersVSGetArrowSObj(gobj, 0);
-
-			if (sobj != NULL)
-			{
-				gcEjectSObj(sobj);
-			}
-		}
-		else if (mnPlayersVSGetArrowSObj(gobj, 0) == NULL)
-		{
-			sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[0], llMNPlayersCommonArrowLSprite));
-			sobj->pos.x = 47.0F;
-			sobj->pos.y = 23.0F;
-			sobj->sprite.attr &= ~SP_FASTCOPY;
-			sobj->sprite.attr |= SP_TRANSPARENT;
-			sobj->user_data.s = 0;
-		}
-		if (sMNPlayersVSClassicLevelValue == nSC1PGameDifficultyVeryHard)
-		{
-			sobj = mnPlayersVSGetArrowSObj(gobj, 1);
-
-			if (sobj != NULL)
-			{
-				gcEjectSObj(sobj);
-			}
-		}
-		else if (mnPlayersVSGetArrowSObj(gobj, 1) == NULL)
-		{
-			sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[0], llMNPlayersCommonArrowRSprite));
-			sobj->pos.x = 122.0F;
-			sobj->pos.y = 23.0F;
-			sobj->sprite.attr &= ~SP_FASTCOPY;
-			sobj->sprite.attr |= SP_TRANSPARENT;
-			sobj->user_data.s = 1;
-		}
-		gcSleepCurrentGObjThread(1);
-	}
-}
-
-void mnPlayersVSMakeClassicLevelOption(void)
-{
-	GObj *gobj = gcMakeGObjSPAfter(0, NULL, 25, GOBJ_PRIORITY_DEFAULT);
-
-	gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 26, GOBJ_PRIORITY_DEFAULT, ~0);
-	gcAddGObjProcess(gobj, mnPlayersVSClassicLevelThreadUpdate, nGCProcessKindThread, 1);
-	mnPlayersVSMakeClassicLevel(sMNPlayersVSClassicLevelValue);
-}
-
-/* Hit tests for the classic difficulty arrows, matching the cursor-range
- * convention used by mnPlayersVSCheckTimeArrowL/RInRange (cursor hotspot is
- * sobj->pos + (20, 3); arrow zones are 20px wide). */
-sb32 mnPlayersVSCheckClassicLevelArrowLInRange(GObj *gobj)
+/** Classic Co-op: A on the Level or Stock arrows of the option block. Returns TRUE when the cursor is on one of them. */
+static sb32 mnPlayersVSCheckCoopOptionPress(GObj *gobj)
 {
 	SObj *sobj = SObjGetStruct(gobj);
-	f32 pos_y = sobj->pos.y + 3.0F;
-	f32 pos_x = sobj->pos.x + 20.0F;
 
-	if ((pos_y < 12.0F) || (pos_y > 35.0F))
+	if (mnPlayersCoopCheckArrowPress(sobj->pos.x, sobj->pos.y, MNPLAYERSCOOP_OPTION_LEVEL, &sMNPlayersVSClassicLevelValue) != FALSE)
 	{
-		return FALSE;
-	}
-	return ((pos_x >= 47.0F) && (pos_x <= 67.0F)) ? TRUE : FALSE;
-}
-
-sb32 mnPlayersVSCheckClassicLevelArrowRInRange(GObj *gobj)
-{
-	SObj *sobj = SObjGetStruct(gobj);
-	f32 pos_y = sobj->pos.y + 3.0F;
-	f32 pos_x = sobj->pos.x + 20.0F;
-
-	if ((pos_y < 12.0F) || (pos_y > 35.0F))
-	{
-		return FALSE;
-	}
-	return ((pos_x >= 122.0F) && (pos_x <= 142.0F)) ? TRUE : FALSE;
-}
-
-/* A-press handler for the difficulty arrows. Returns TRUE if consumed. */
-sb32 mnPlayersVSCheckClassicLevelArrowPress(GObj *gobj)
-{
-	extern int port_classic_coop_context(void);
-
-	if (!port_classic_coop_context())
-	{
-		return FALSE;
-	}
-	if (mnPlayersVSCheckClassicLevelArrowRInRange(gobj) != FALSE)
-	{
-		if (sMNPlayersVSClassicLevelValue < nSC1PGameDifficultyVeryHard)
-		{
-			func_800269C0_275C0(nSYAudioFGMMenuScroll2);
-			mnPlayersVSMakeClassicLevel(++sMNPlayersVSClassicLevelValue);
-		}
 		return TRUE;
 	}
-	if (mnPlayersVSCheckClassicLevelArrowLInRange(gobj) != FALSE)
-	{
-		if (sMNPlayersVSClassicLevelValue > nSC1PGameDifficultyVeryEasy)
-		{
-			func_800269C0_275C0(nSYAudioFGMMenuScroll2);
-			mnPlayersVSMakeClassicLevel(--sMNPlayersVSClassicLevelValue);
-		}
-		return TRUE;
-	}
-	return FALSE;
+	return mnPlayersCoopCheckArrowPress(sobj->pos.x, sobj->pos.y, MNPLAYERSCOOP_OPTION_STOCK, &sMNPlayersVSStockValue);
 }
-#endif /* PORT */
+#endif
 
 // 0x801343B0
 void mnPlayersVSMakeLabels(void)
@@ -2831,13 +2692,14 @@ void mnPlayersVSMakeLabels(void)
 #ifdef PORT
 	{
 		/* Classic Co-op context: the FFA/Team-Battle toggle is meaningless
-		 * (team battle forced off), so the difficulty selector takes its
-		 * header slot. sMNPlayersVSGameModeGObj stays NULL — the game-mode
-		 * hit zone is disabled in mnPlayersVSCursorProcUpdate. */
-		extern int port_classic_coop_context(void);
+		 * (team battle forced off), so the screen shows the title and the
+		 * option block of the 1P character select. sMNPlayersVSGameModeGObj
+		 * and sMNPlayersVSGameRuleGObj stay NULL and their hit zones are
+		 * disabled. */
 		if (port_classic_coop_context())
 		{
-			mnPlayersVSMakeClassicLevelOption();
+			mnPlayersCoopMakeLabels();
+			mnPlayersCoopMakeValue(MNPLAYERSCOOP_OPTION_LEVEL, sMNPlayersVSClassicLevelValue);
 			goto make_rule_selector;
 		}
 	}
@@ -3253,6 +3115,13 @@ sb32 mnPlayersVSCheckTimeArrowRInRange(GObj *gobj)
 	sb32 is_in_range;
 	SObj *sobj;
 
+#ifdef PORT
+	/* Classic Co-op has no picker in the header row */
+	if (port_classic_coop_context())
+	{
+		return FALSE;
+	}
+#endif
 	sobj = SObjGetStruct(gobj);
 
 	pos_y = sobj->pos.y + 3.0F;
@@ -3281,6 +3150,13 @@ s32 mnPlayersVSCheckTimeArrowLInRange(GObj *gobj)
 	sb32 is_in_range;
 	SObj *sobj;
 
+#ifdef PORT
+	/* Classic Co-op has no picker in the header row */
+	if (port_classic_coop_context())
+	{
+		return FALSE;
+	}
+#endif
 	sobj = SObjGetStruct(gobj);
 
 	pos_y = sobj->pos.y + 3.0F;
@@ -3749,22 +3625,10 @@ sb32 mnPlayersVSCheckPuckInRange(GObj *gobj, s32 cursor_player, s32 player)
 void mnPlayersVSUpdatePlayerKind(s32 player)
 {
 #ifdef PORT
+	/* Slots 3 and 4 of a two-player screen stay closed */
+	if (mnPlayersVSIsSlotClosed(player) != FALSE)
 	{
-		/* Classic Co-op context: only two players exist in a classic run —
-		 * slots 3 and 4 are locked closed and their HMN/CPU/NOT button is
-		 * inert. */
-		extern int port_classic_coop_context(void);
-		sb32 is_closed = port_classic_coop_context() != 0;
-#ifdef REGION_REMIX
-		if (gmRemixTwelveCBIsActive() != FALSE)
-		{
-			is_closed = TRUE;
-		}
-#endif
-		if (is_closed && (player >= 2))
-		{
-			return;
-		}
+		return;
 	}
 #endif
 	switch (sMNPlayersVSSlots[player].pkind)
@@ -4262,6 +4126,14 @@ sb32 mnPlayersVSCheckPlayerKindSelect(GObj *gobj, s32 player, s32 select_player)
 {
 	s32 pkind;
 
+#ifdef PORT
+	/* The HMN/CPU/NA button of a closed slot does nothing (TwelveCharBattle.asm _button_interaction): changing pkind here
+	 * opened the slot with no fighter, and the announcer of fkind NONE is Mario's */
+	if (mnPlayersVSIsSlotClosed(select_player) != FALSE)
+	{
+		return FALSE;
+	}
+#endif
 	if (mnPlayersVSCheckPlayerKindSelectInRange(gobj, select_player))
 	{
 		if (sMNPlayersVSControllerOrders[select_player] == -1)
@@ -5553,15 +5425,9 @@ void mnPlayersVSCursorProcUpdate(GObj *gobj)
 	)
 	{
 #ifdef PORT
-		/* Classic Co-op context: the difficulty arrows live inside the
-		 * game-mode label's hit zone, so test them first; the stock counter
-		 * wraps at the 1P range (1-5) instead of VS's 99. */
+		if (port_classic_coop_context() && (mnPlayersVSCheckCoopOptionPress(gobj) != FALSE))
 		{
-			extern int port_classic_coop_context(void);
-			if (port_classic_coop_context() && mnPlayersVSCheckClassicLevelArrowPress(gobj) != FALSE)
-			{
-				goto classic_arrows_consumed;
-			}
+			goto classic_arrows_consumed;
 		}
 #endif
 #if defined(PORT) && defined(REGION_REMIX)
@@ -5595,15 +5461,6 @@ void mnPlayersVSCursorProcUpdate(GObj *gobj)
 			else
 			{
 				s32 stock_max = 98;
-#ifdef PORT
-				{
-					extern int port_classic_coop_context(void);
-					if (port_classic_coop_context())
-					{
-						stock_max = 4;
-					}
-				}
-#endif
 #ifdef REGION_REMIX
 				sMNPlayersVSStockValue = mnRemixStockRangeNext(mnPlayersVSGetStockRange(), sMNPlayersVSStockValue, stock_max);
 #else
@@ -5635,15 +5492,6 @@ void mnPlayersVSCursorProcUpdate(GObj *gobj)
 			else
 			{
 				s32 stock_max = 98;
-#ifdef PORT
-				{
-					extern int port_classic_coop_context(void);
-					if (port_classic_coop_context())
-					{
-						stock_max = 4;
-					}
-				}
-#endif
 #ifdef REGION_REMIX
 				sMNPlayersVSStockValue = mnRemixStockRangePrev(mnPlayersVSGetStockRange(), sMNPlayersVSStockValue, stock_max);
 #else
@@ -5668,7 +5516,6 @@ void mnPlayersVSCursorProcUpdate(GObj *gobj)
 		{
 #ifdef PORT
 			/* Classic context: team battle stays forced off. */
-			extern int port_classic_coop_context(void);
 			if (!port_classic_coop_context())
 #endif
 			mnPlayersVSUpdateGameMode();
@@ -6786,6 +6633,13 @@ void mnPlayersVSUpdateControllerOrders(void)
 	{
 		sMNPlayersVSControllerOrders[player] = -1;
 
+#ifdef PORT
+		/* TwelveCharBattle.asm ignore_ports_3_and_4_: the controller of a closed slot counts as unplugged */
+		if (mnPlayersVSIsSlotClosed(player) != FALSE)
+		{
+			continue;
+		}
+#endif
 		for (order = 0;
 #ifdef PORT
 		     order < (s32)ARRAY_COUNT(gSYControllerDeviceStatuses) &&
@@ -7292,7 +7146,7 @@ static void mnPlayersVSRemixPanelMenuFrameUpdate(void)
 		GObj *targets[8];
 		SObj *card_sobj;
 		sb32 is_listed = ((sMNPlayersVSSlots[player].panel != NULL) && (sMNPlayersVSSlots[player].puck != NULL) &&
-		                  ((gmRemixTwelveCBIsActive() == FALSE) || (player < 2))) ? TRUE : FALSE;
+		                  (mnPlayersVSIsSlotClosed(player) == FALSE)) ? TRUE : FALSE;
 
 		memset(&info, 0, sizeof(info));
 		info.is_present = is_listed;
@@ -7326,9 +7180,7 @@ static void mnPlayersVSRemixPanelMenuFrameUpdate(void)
 // 0x8013A920
 #if defined(PORT) && defined(REGION_REMIX)
 /**
- * Per-frame work of the 12-Character Battle CSS: tells the match which portraits the tokens sit on, and hides ports 3 and 4
- * (TwelveCharBattle.asm skips InitSlot(2) and InitSlot(3); the port keeps the two slots, which the rest of the screen reads,
- * but never shows their panel, doors, buttons, puck or cursor).
+ * Per-frame work of the 12-Character Battle CSS: tells the match which portraits the tokens sit on.
  */
 static void mnPlayersVSTwelveCBFrameUpdate(void)
 {
@@ -7347,7 +7199,19 @@ static void mnPlayersVSTwelveCBFrameUpdate(void)
 		mnPlayersVSUpdateTwelveCBStockIndicator(player);
 	}
 	mnRemixTwelveCBStockManualTick();
-	for (player = 2; player < GMCOMMON_PLAYERS_MAX; player++)
+}
+#endif
+
+#ifdef PORT
+/**
+ * Hides the panel, doors, buttons and puck of the closed slots. TwelveCharBattle.asm skips InitSlot(2) and InitSlot(3); the port
+ * keeps the two slots, which the rest of the screen reads, but never shows them.
+ */
+static void mnPlayersVSHideClosedSlots(void)
+{
+	s32 player;
+
+	for (player = 0; player < GMCOMMON_PLAYERS_MAX; player++)
 	{
 		GObj *hidden[] =
 		{
@@ -7357,6 +7221,10 @@ static void mnPlayersVSTwelveCBFrameUpdate(void)
 		};
 		s32 i;
 
+		if (mnPlayersVSIsSlotClosed(player) == FALSE)
+		{
+			continue;
+		}
 		for (i = 0; i < ARRAY_COUNT(hidden); i++)
 		{
 			if (hidden[i] != NULL)
@@ -7374,6 +7242,9 @@ void mnPlayersVSFuncRun(GObj *gobj)
 	s32 i;
 	s32 gkind;
 	s32 *gkinds;
+#ifdef PORT
+	mnPlayersVSHideClosedSlots();
+#endif
 #if defined(PORT) && defined(REGION_REMIX)
 	mnPlayersVSTwelveCBFrameUpdate();
 	mnPlayersVSStockModeFrameUpdate();
@@ -7868,7 +7739,6 @@ void mnPlayersVSInitVars(void)
 			sMNPlayersVSIsTeamBattle = FALSE;
 			sMNPlayersVSStockValue = gSCManagerBackupData.spgame_stock_count;
 			sMNPlayersVSClassicLevelValue = gSCManagerBackupData.spgame_difficulty;
-			sMNPlayersVSClassicLevelGObj = NULL;
 		}
 	}
 #endif
@@ -7897,29 +7767,19 @@ void mnPlayersVSInitVars(void)
 	}
 #ifdef PORT
 	{
-		/* Classic Co-op context: a classic run has at most two players —
-		 * lock slots 3 and 4 closed (their kind button is also disabled in
-		 * mnPlayersVSUpdatePlayerKind). */
-		extern int port_classic_coop_context(void);
-		sb32 is_closed = port_classic_coop_context() != 0;
-#ifdef REGION_REMIX
-		/* 12-Character Battle only has ports 1 and 2 (TwelveCharBattle.asm sets 3P/4P to N/A, no character). */
-		if (gmRemixTwelveCBIsActive() != FALSE)
+		/* Slots 3 and 4 of a two-player screen start closed; a CPU of an earlier VS match may sit there */
+		for (i = 0; i < GMCOMMON_PLAYERS_MAX; i++)
 		{
-			is_closed = TRUE;
-		}
-#endif
-		if (is_closed)
-		{
-			for (i = 2; i < GMCOMMON_PLAYERS_MAX; i++)
+			if (mnPlayersVSIsSlotClosed(i) == FALSE)
 			{
-				sMNPlayersVSSlots[i].pkind = nFTPlayerKindNot;
-				sMNPlayersVSSlots[i].fkind = nFTKindNull;
-				sMNPlayersVSSlots[i].is_fighter_selected = FALSE;
-				sMNPlayersVSSlots[i].is_selected = FALSE;
-				sMNPlayersVSSlots[i].holder_player = GMCOMMON_PLAYERS_MAX;
-				sMNPlayersVSSlots[i].held_player = -1;
+				continue;
 			}
+			sMNPlayersVSSlots[i].pkind = nFTPlayerKindNot;
+			sMNPlayersVSSlots[i].fkind = nFTKindNull;
+			sMNPlayersVSSlots[i].is_fighter_selected = FALSE;
+			sMNPlayersVSSlots[i].is_selected = FALSE;
+			sMNPlayersVSSlots[i].holder_player = GMCOMMON_PLAYERS_MAX;
+			sMNPlayersVSSlots[i].held_player = -1;
 		}
 	}
 #endif
@@ -7984,6 +7844,12 @@ void mnPlayersVSFuncStart(void)
 
 	lbRelocInitSetup(&rl_setup);
 	lbRelocLoadFilesListed(dMNPlayersVSFileIDs, sMNPlayersVSFiles);
+#ifdef PORT
+	if (port_classic_coop_context())
+	{
+		mnPlayersCoopSetup(sMNPlayersVSFiles[0], sMNPlayersVSFiles[7]);
+	}
+#endif
 
 	gcMakeGObjSPAfter(nGCCommonKindPlayerSelect, mnPlayersVSFuncRun, 15, GOBJ_PRIORITY_DEFAULT);
 
