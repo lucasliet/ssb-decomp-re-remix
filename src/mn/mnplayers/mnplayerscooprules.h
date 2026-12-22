@@ -4,7 +4,7 @@
 #ifdef PORT
 
 /*
- * Pure rules of the Classic Co-op character select (docs/classic_coop.md), kept apart so the headless unit tests (tests/remix)
+ * Pure rules of the 1P Game Co-op character select (docs/1p_game_coop.md), kept apart so the headless unit tests (tests/remix)
  * run them.
  */
 
@@ -18,7 +18,7 @@
 /**
  * Whether a character select slot takes no player: slots 3 and 4 of a screen for two players.
  *
- * @param is_two_player_screen Non-zero in Classic Co-op and in the 12-Character Battle.
+ * @param is_two_player_screen Non-zero in 1P Game Co-op and in the 12-Character Battle.
  * @param player Slot, 0 to 3.
  * @return 1 when the slot is closed, else 0.
  */

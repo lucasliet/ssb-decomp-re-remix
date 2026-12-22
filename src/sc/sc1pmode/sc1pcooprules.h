@@ -4,7 +4,7 @@
 #ifdef PORT
 
 /*
- * Rules of the port's Classic Co-op (docs/classic_coop.md), kept apart so the headless unit tests (tests/remix) run them.
+ * Rules of the port's 1P Game Co-op (docs/1p_game_coop.md), kept apart so the headless unit tests (tests/remix) run them.
  */
 
 /**

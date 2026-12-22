@@ -6,7 +6,7 @@
 #include <ssb_types.h>
 
 /*
- * Classic Co-op character select (docs/classic_coop.md): the title and the Option block (Level and Stock) of the 1P character
+ * 1P Game Co-op character select (docs/1p_game_coop.md): the title and the Option block (Level and Stock) of the 1P character
  * select, next to the panels of the two players. The slots, cursors and fighters are the ones of mnplayersvs.c.
  */
 
