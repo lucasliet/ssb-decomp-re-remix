@@ -26,6 +26,8 @@
 #include "ft/ftremix/ftremixhooks.h"
 #endif
 #ifdef PORT
+#include "sc/sc1pmode/sc1pcooprules.h"
+extern int port_classic_coop_friendly_fire(void);
 extern void port_coroutine_yield(void);
 #endif
 #include <gr/ground.h>
@@ -1210,6 +1212,11 @@ void sc1PGameSetupStageAll(void)
     gSCManagerBattleState->gkind = stagesetup->gkind;
     gSCManagerBattleState->is_team_attack = comsetup->is_team_attack;
 #ifdef PORT
+    /* Co-op: both players are on team 0 with is_team_battle forced TRUE, so the stage tables' is_team_attack would let
+     * them hit each other (issue #24). */
+    gSCManagerBattleState->is_team_attack =
+        sc1PCoopRulesTeamAttack(sc1PManagerIsCoopActive(), port_classic_coop_friendly_fire(), comsetup->is_team_attack);
+
     /* Co-op: the blanket clear above wiped P2's slot — re-activate it on
      * every common stage and the Master Hand fight. */
     if (sc1PManagerIsCoopActive() && (gSCManagerSceneData.spgame_stage <= nSC1PGameStageCommonEnd))
