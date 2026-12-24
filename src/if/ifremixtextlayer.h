@@ -29,6 +29,17 @@
 extern GObj *ifRemixTextLayerMake(s32 gobj_link, s32 dl_link, u32 dl_priority);
 
 /**
+ * Makes the GObj of a layer again after the game ejected it with its link. The layer keeps its slots until the scene changes.
+ *
+ * @param layer Layer id, the user_data.s of the GObj ifRemixTextLayerMake returned.
+ * @param gobj_link GObj link (asm group) the layer joins.
+ * @param dl_link Display link (asm room) a sprite camera of the scene draws.
+ * @param dl_priority Priority inside the display link.
+ * @return The new layer GObj.
+ */
+extern GObj *ifRemixTextLayerMakeGObj(s32 layer, s32 gobj_link, s32 dl_link, u32 dl_priority);
+
+/**
  * Binds label slots to a layer; from then on the layer draws them.
  *
  * @param layer_gobj Layer from ifRemixTextLayerMake; NULL does nothing.

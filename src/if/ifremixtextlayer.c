@@ -168,9 +168,18 @@ static void ifRemixTextLayerProcDisplay(GObj *layer_gobj)
     ifRemixTextLayerDrawLabels(layer);
 }
 
+GObj* ifRemixTextLayerMakeGObj(s32 layer, s32 gobj_link, s32 dl_link, u32 dl_priority)
+{
+    GObj *layer_gobj = gcMakeGObjSPAfter(0, NULL, gobj_link, GOBJ_PRIORITY_DEFAULT);
+
+    layer_gobj->user_data.s = layer;
+    gcAddGObjDisplay(layer_gobj, ifRemixTextLayerProcDisplay, dl_link, dl_priority, ~0);
+
+    return layer_gobj;
+}
+
 GObj* ifRemixTextLayerMake(s32 gobj_link, s32 dl_link, u32 dl_priority)
 {
-    GObj *layer_gobj;
     s32 layer;
 
     if (ifRemixTextLayerLoadFont() == FALSE)
@@ -185,11 +194,7 @@ GObj* ifRemixTextLayerMake(s32 gobj_link, s32 dl_link, u32 dl_priority)
     {
         return NULL;
     }
-    layer_gobj = gcMakeGObjSPAfter(0, NULL, gobj_link, GOBJ_PRIORITY_DEFAULT);
-    layer_gobj->user_data.s = layer;
-    gcAddGObjDisplay(layer_gobj, ifRemixTextLayerProcDisplay, dl_link, dl_priority, ~0);
-
-    return layer_gobj;
+    return ifRemixTextLayerMakeGObj(layer, gobj_link, dl_link, dl_priority);
 }
 
 /** Binds a slot range of one kind to the layer; a NULL layer binds nothing. */

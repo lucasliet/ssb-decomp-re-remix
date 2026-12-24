@@ -17,7 +17,13 @@ void ifRemixPauseLegendMakeLayer(void);
  */
 void ifRemixPauseLegendReset(void);
 
-/** Ejects the legend sprites when the pause ends. */
+/**
+ * Puts the text and the squares of the groups that are shown; the ones not put stop being drawn on their own. Call it every frame
+ * the pause objects are on screen without ifRemixPauseLegendUpdate, as while the camera returns after the unpause.
+ */
+void ifRemixPauseLegendDraw(void);
+
+/** Ejects the legend sprites when the pause ends. Call it right before the pause link is ejected, which takes the text layer. */
 void ifRemixPauseLegendEnd(void);
 
 /** Hides the music and camera legends (the Gentlemen's Reset request destroys them, TwelveCharBattle.asm 3624-3638). */

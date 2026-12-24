@@ -20,6 +20,7 @@
 #include "if/ifremixpauselegend.h"
 #include "if/ifremixsprite.h"
 #include "if/ifremixtextlayer.h"
+#include "remix/remix_hud_layer.h"
 #include "remix/remix_hud_text.h"
 #include "remix/remix_music_title.h"
 
@@ -42,7 +43,7 @@
 #define IFREMIX_PAUSE_LEGEND_ITEMS_MAX 40
 #define IFREMIX_PAUSE_LEGEND_LABEL_COUNT 20
 #define IFREMIX_PAUSE_LEGEND_RECT_COUNT 2
-/* The asm makes its strings after the pause menu objects of every pause; one layer made with the scene draws after them. */
+/* The asm makes its strings after the pause menu objects of every pause; this order draws the layer after them. */
 #define IFREMIX_PAUSE_LEGEND_LAYER_ORDER 0x40000000U
 
 typedef enum IFRemixPauseLegendKind
@@ -129,6 +130,9 @@ static sb32 sIFRemixPauseLegendExtraShown;
 static sb32 sIFRemixPauseLegendCameraAllowed;
 static GObj *sIFRemixPauseLegendSprites[IFREMIX_PAUSE_LEGEND_ITEMS_MAX];
 static s32 sIFRemixPauseLegendSpriteCount;
+/* Text layer of the battle scene, REMIX_HUD_LAYER_NONE without one, and whether its GObj was ejected with the pause link */
+static s32 sIFRemixPauseLegendLayer;
+static sb32 sIFRemixPauseLegendIsLayerEjected;
 
 static void ifRemixPauseLegendMakeSprites(void)
 {
@@ -167,13 +171,28 @@ void ifRemixPauseLegendMakeLayer(void)
 {
     GObj *layer_gobj = ifRemixTextLayerMake(IFREMIX_PAUSE_LEGEND_GROUP_R, IFREMIX_PAUSE_LEGEND_DL_LINK, IFREMIX_PAUSE_LEGEND_LAYER_ORDER);
 
+    sIFRemixPauseLegendLayer = (layer_gobj != NULL) ? layer_gobj->user_data.s : REMIX_HUD_LAYER_NONE;
+    sIFRemixPauseLegendIsLayerEjected = FALSE;
     ifRemixTextLayerBindLabels(layer_gobj, IFREMIX_PAUSE_LEGEND_SLOT_FIRST, IFREMIX_PAUSE_LEGEND_LABEL_COUNT);
     ifRemixTextLayerBindRects(layer_gobj, 0, IFREMIX_PAUSE_LEGEND_RECT_COUNT);
     ifRemixGentlemensResetBindLayer(layer_gobj);
 }
 
+/** Makes the layer GObj again when the end of an earlier pause ejected it. */
+static void ifRemixPauseLegendRestoreLayer(void)
+{
+    if ((sIFRemixPauseLegendIsLayerEjected == FALSE) || (sIFRemixPauseLegendLayer == REMIX_HUD_LAYER_NONE))
+    {
+        return;
+    }
+    ifRemixTextLayerMakeGObj(sIFRemixPauseLegendLayer, IFREMIX_PAUSE_LEGEND_GROUP_R, IFREMIX_PAUSE_LEGEND_DL_LINK,
+                             IFREMIX_PAUSE_LEGEND_LAYER_ORDER);
+    sIFRemixPauseLegendIsLayerEjected = FALSE;
+}
+
 void ifRemixPauseLegendReset(void)
 {
+    ifRemixPauseLegendRestoreLayer();
     sIFRemixPauseLegendHudShown = TRUE;
     sIFRemixPauseLegendExtraShown = FALSE;
     sIFRemixPauseLegendCameraAllowed = FALSE;
@@ -194,6 +213,7 @@ void ifRemixPauseLegendEnd(void)
         }
     }
     sIFRemixPauseLegendSpriteCount = 0;
+    sIFRemixPauseLegendIsLayerEjected = TRUE;
 }
 
 void ifRemixPauseLegendHideMusicAndCamera(void)
@@ -261,8 +281,7 @@ static void ifRemixPauseLegendPutMusicTitle(void)
                            IFREMIX_PAUSE_LEGEND_TITLE_MAX_WIDTH);
 }
 
-/** Puts the text and the squares of the groups that are shown; the ones not put stop being drawn on their own. */
-static void ifRemixPauseLegendDraw(void)
+void ifRemixPauseLegendDraw(void)
 {
     s32 index;
     s32 slot = IFREMIX_PAUSE_LEGEND_SLOT_FIRST;

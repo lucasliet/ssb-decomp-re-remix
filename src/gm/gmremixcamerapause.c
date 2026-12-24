@@ -29,9 +29,8 @@ sb32 gmRemixCameraHudHiddenOnGo(void)
  * Restores the battle interface when the pause ends (Camera.asm unpause_camera_). Hides the interface when Disable HUD is All
  * or the camera mode is Scene. Returns the magnifying glass flag.
  *
- * Camera.asm unpause_camera_ also destroys the Render groups 0xF and 0x10 (pause legend). Those groups are not common links
- * (vanilla links 15 and 16 are PlayerSelect and SceneCamera), and the port has no pause legend GObjs, so nothing is destroyed here.
- * The pause legends (if/ifremixpauselegend.c) are labels put every pause frame, so they stop drawing with the pause.
+ * Camera.asm unpause_camera_ also destroys the Render groups 0xF and 0x10 (pause legend). The port does that in
+ * ifRemixPauseLegendEnd, which ifCommonBattlePauseEjectGObjs calls just before this.
  *
  * The magnifying glass also stays off while a Special Zoom is on (Zoom.zoom_type, the _check_hud read of unpause_camera_).
  */

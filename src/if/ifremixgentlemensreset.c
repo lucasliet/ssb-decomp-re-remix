@@ -117,6 +117,7 @@ sb32 ifRemixGentlemensResetHandleCombo(u8 *pause_player)
 {
     if (gmRemixTwelveCBIsActive() == FALSE)
     {
+        ifRemixPauseLegendHideMusicAndCamera();
         return FALSE;
     }
     if (sIFRemixGentlemensIsRequested != FALSE)

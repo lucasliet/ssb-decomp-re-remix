@@ -3753,6 +3753,11 @@ void ifCommonBattlePauseRestoreInterfaceAll(void)
     {
         sIFCommonBattlePauseCameraRestoreWait--;
 
+#ifdef REGION_REMIX
+        /* Camera.asm unpause_camera_ (0x80114638) destroys the legends after this wait, texts and icons together */
+        ifRemixPauseLegendDraw();
+        ifRemixGentlemensResetUpdate();
+#endif
         gGMCameraPauseCameraEyeX += (sIFCommonBattlePauseCameraEyeXOrigin - gGMCameraPauseCameraEyeX) * 0.1F;
         gGMCameraPauseCameraEyeY += (sIFCommonBattlePauseCameraEyeYOrigin - gGMCameraPauseCameraEyeY) * 0.1F;
 
