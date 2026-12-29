@@ -115,14 +115,17 @@ int32_t sc1PTrainingMenuEntriesGetOption(const SC1PTrainingMenuEntry *entry, int
     return (entry->is_per_port != 0) ? (entry->option + port) : entry->option;
 }
 
-int32_t sc1PTrainingMenuEntriesRestartsOnEntry(int32_t slot)
+int32_t sc1PTrainingMenuEntriesRestartsOnEntry(int32_t slot, int32_t is_port_selected)
 {
     switch (slot)
     {
     case SC1PTRAININGMENU_SLOT_CHARACTER:
+        return (is_port_selected != 0) ? 1 : 0;
+
     case SC1PTRAININGMENU_SLOT_COSTUME:
     case SC1PTRAININGMENU_SLOT_TYPE:
     case SC1PTRAININGMENU_SLOT_PERCENT:
+    case SC1PTRAININGMENU_SLOT_RESET_SETS_PERCENT:
         return 1;
 
     default:

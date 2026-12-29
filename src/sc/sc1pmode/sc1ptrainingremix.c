@@ -80,27 +80,45 @@ void sc1PTrainingRemixRestoreModelDisplay(void)
     sSC1PTrainingRemixSavedModelDisplay = -1;
 }
 
-/** Puts the per-port entries the character select decides back to their defaults (Training.asm load_character_ _initialize_p1 to p4). */
-static void sc1PTrainingRemixRestartPortEntries(void)
+/** Whether the character select gave `port` a fighter: the human and its CPU. */
+static sb32 sc1PTrainingRemixIsPortSelected(s32 port)
 {
+    s32 select_cpu_port = (gSCManagerSceneData.player == 0) ? 1 : 0;
+
+    return ((port == gSCManagerSceneData.player) || (port == select_cpu_port)) ? TRUE : FALSE;
+}
+
+/** Puts the entries of `port` that the character select decides back to their defaults (Training.asm load_character_ _initialize_p1 to p4). */
+static void sc1PTrainingRemixRestartPortEntries(s32 port)
+{
+    sb32 is_port_selected = sc1PTrainingRemixIsPortSelected(port);
     s32 slot;
-    s32 port;
 
     for (slot = 0; slot < SC1PTRAININGMENU_SLOT_COUNT; slot++)
     {
-        if (sc1PTrainingMenuEntriesRestartsOnEntry(slot) == 0)
-        {
-            continue;
-        }
-        for (port = 0; port < SC1PTRAININGMENU_PORT_COUNT; port++)
+        if (sc1PTrainingMenuEntriesRestartsOnEntry(slot, is_port_selected) != 0)
         {
             remix_training_restore_default(sc1PTrainingMenuEntriesGetOption(sc1PTrainingMenuEntriesGet(slot), port));
         }
     }
 }
 
+static void sc1PTrainingRemixRestartAllPortEntries(void)
+{
+    s32 port;
+
+    for (port = 0; port < SC1PTRAININGMENU_PORT_COUNT; port++)
+    {
+        sc1PTrainingRemixRestartPortEntries(port);
+    }
+}
+
 void sc1PTrainingRemixStartScene(sb32 is_reset)
 {
+    if (is_reset == FALSE)
+    {
+        sc1PTrainingRemixRestartAllPortEntries();
+    }
     sc1PTrainingFrameRulesInit(&sSC1PTrainingRemixFrame);
     sc1PTrainingRemixMenuStartScene();
     sc1PTrainingRemixActionStartScene();
@@ -111,7 +129,6 @@ void sc1PTrainingRemixStartScene(sb32 is_reset)
     {
         sSC1PTrainingRemixResetCount = 0;
         sc1PTrainingRemixSaveModelDisplay();
-        sc1PTrainingRemixRestartPortEntries();
         sc1PTrainingRemixSpawnResetAll();
     }
 }
