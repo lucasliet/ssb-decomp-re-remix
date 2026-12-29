@@ -101,6 +101,16 @@ extern const SC1PTrainingMenuEntry *sc1PTrainingMenuEntriesGet(int32_t slot);
 extern int32_t sc1PTrainingMenuEntriesGetOption(const SC1PTrainingMenuEntry *entry, int32_t port);
 
 /**
+ * Whether an entry starts over from the character select on entry from the stage select (Training.asm load_character_
+ * _initialize_p1 to _initialize_p4: ID, type, costume and percent). A reset keeps it. Spawn also starts over, in
+ * sc1PTrainingRemixSpawnResetAll.
+ *
+ * @param slot SC1PTrainingMenuSlot.
+ * @return 1 when the entry goes back to its default, 0 when it is kept.
+ */
+extern int32_t sc1PTrainingMenuEntriesRestartsOnEntry(int32_t slot);
+
+/**
  * Text the menu draws for a value of a string entry.
  *
  * @return The text, or NULL for a number entry, a title or a value outside the range of the entry.

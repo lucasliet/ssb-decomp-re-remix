@@ -26,6 +26,7 @@
 #include "sc/sc1pmode/sc1ptrainingremixpause.h"
 #include "sc/sc1pmode/sc1ptrainingremixspawn.h"
 #include "sc/sc1pmode/sc1ptrainingframerules.h"
+#include "sc/sc1pmode/sc1ptrainingmenuentries.h"
 #include "sc/sc1pmode/sc1ptrainingportrules.h"
 #include <if/ifdef.h>
 #include "ft/ftremix/ftremixtraining.h"
@@ -79,6 +80,25 @@ void sc1PTrainingRemixRestoreModelDisplay(void)
     sSC1PTrainingRemixSavedModelDisplay = -1;
 }
 
+/** Puts the per-port entries the character select decides back to their defaults (Training.asm load_character_ _initialize_p1 to p4). */
+static void sc1PTrainingRemixRestartPortEntries(void)
+{
+    s32 slot;
+    s32 port;
+
+    for (slot = 0; slot < SC1PTRAININGMENU_SLOT_COUNT; slot++)
+    {
+        if (sc1PTrainingMenuEntriesRestartsOnEntry(slot) == 0)
+        {
+            continue;
+        }
+        for (port = 0; port < SC1PTRAININGMENU_PORT_COUNT; port++)
+        {
+            remix_training_restore_default(sc1PTrainingMenuEntriesGetOption(sc1PTrainingMenuEntriesGet(slot), port));
+        }
+    }
+}
+
 void sc1PTrainingRemixStartScene(sb32 is_reset)
 {
     sc1PTrainingFrameRulesInit(&sSC1PTrainingRemixFrame);
@@ -91,6 +111,7 @@ void sc1PTrainingRemixStartScene(sb32 is_reset)
     {
         sSC1PTrainingRemixResetCount = 0;
         sc1PTrainingRemixSaveModelDisplay();
+        sc1PTrainingRemixRestartPortEntries();
         sc1PTrainingRemixSpawnResetAll();
     }
 }
