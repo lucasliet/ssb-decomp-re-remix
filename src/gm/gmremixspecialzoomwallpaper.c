@@ -41,9 +41,8 @@ static GObj *sFTRemixSpecialZoomBackgroundObject;
 
 /**
  * Forgets the background file and the background object of the previous match (SpecialZoom.asm clears
- * Zoom.zoom_background_object in create_zoom_camera). Runs at every match start, with the setting on or off: the file
- * lives in the scene arena, so a setting switched on from the port menu during a match must not find the file of the
- * previous scene.
+ * Zoom.zoom_background_object in create_zoom_camera). Runs at every match start, before the setting is read
+ * (ftRemixSpecialZoomMakeWallpaper).
  */
 void ftRemixSpecialZoomWallpaperReset(void)
 {
@@ -57,13 +56,10 @@ sb32 ftRemixSpecialZoomWallpaperIsLoaded(void)
     return (sFTRemixSpecialZoomBackgroundFile != NULL) ? TRUE : FALSE;
 }
 
-/**
- * Loads the background file into memory (Render.load_file) and forgets the previous background object.
- */
+/** Loads the background file into memory (Render.load_file). */
 void ftRemixSpecialZoomWallpaperLoad(void)
 {
     sFTRemixSpecialZoomBackgroundFile = lbRelocGetExternHeapFile(FTREMIX_SPECIAL_ZOOM_BACKGROUND_FILE, syTaskmanMalloc(lbRelocGetFileSize(FTREMIX_SPECIAL_ZOOM_BACKGROUND_FILE), 0x10));
-    sFTRemixSpecialZoomBackgroundObject = NULL;
 }
 
 /**
