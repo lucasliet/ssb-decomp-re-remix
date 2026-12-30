@@ -607,6 +607,8 @@ sb32 ftRemixSpecialZoomIsDecisiveStock(FTStruct *fp);
 s32 ftRemixSpecialZoomCountPlayersInMatch(void);
 sb32 ftRemixSpecialZoomCheckKO(FTStruct *fp);
 sb32 ftRemixSpecialZoomIsAttackerSpecialMove(GObj *attacker_gobj);
+void ftRemixSpecialZoomWallpaperReset(void);
+sb32 ftRemixSpecialZoomWallpaperIsLoaded(void);
 void ftRemixSpecialZoomWallpaperLoad(void);
 void ftRemixSpecialZoomWallpaperCreateCamera(void);
 void ftRemixSpecialZoomWallpaperShow(void);

@@ -207,28 +207,32 @@ static void ftRemixSpecialZoomSlowMoCameraStep(void)
 
 /**
  * Makes the wallpaper for the Special Zoom when the stage camera is made (gmCameraMakeWallpaperCamera); resets the zoom
- * state of the previous match (create_zoom_camera).
+ * state of the previous match (create_zoom_camera). The port menu can change the setting during a match, so the state is
+ * cleared before the setting is read: a setting switched on mid-match has no background file (it is loaded here) and
+ * starts zooming at the next match, and one switched off lets the running zoom end (ftRemixSpecialZoomSkipsObjectsUpdate).
  */
 void ftRemixSpecialZoomMakeWallpaper(void)
 {
+    sFTRemixSpecialZoomTimer = 0;
+    sFTRemixSpecialZoomType = FTREMIX_SPECIAL_ZOOM_NONE;
+    ftRemixSpecialZoomWallpaperReset();
+
     if (!gmRemixToggle(special_zoom))
     {
         return;
     }
-    sFTRemixSpecialZoomTimer = 0;
-    sFTRemixSpecialZoomType = FTREMIX_SPECIAL_ZOOM_NONE;
-
     ftRemixSpecialZoomWallpaperLoad();
     ftRemixSpecialZoomWallpaperCreateCamera();
 }
 
 /**
  * Moves the zoom focus of the stage camera by the zoom offset while the zoom runs (zoomed_in_camera_offset). An offset of
- * the max offset or more is ignored.
+ * the max offset or more is ignored. The offset follows the zoom timer, not the setting, so a zoom that outlives a
+ * setting switched off keeps its focus until it ends.
  */
 void ftRemixSpecialZoomCameraOffset(Vec3f *pos)
 {
-    if (!gmRemixToggle(special_zoom) || (sFTRemixSpecialZoomTimer <= 0))
+    if (sFTRemixSpecialZoomTimer <= 0)
     {
         return;
     }
@@ -242,11 +246,13 @@ void ftRemixSpecialZoomCameraOffset(Vec3f *pos)
 
 /**
  * Runs the slow motion of the zoom in place of gcRunAll (objects_update): one object update every 16 game updates, the
- * camera step on the others. Returns TRUE when gcRunAll must skip the object update of this game update.
+ * camera step on the others. Returns TRUE when gcRunAll must skip the object update of this game update. A setting
+ * switched off from the port menu during a zoom lets that zoom run to its end (end_zoom restores the camera, the stage
+ * and the magnifying glass); the zoom is only ended here, in the battle, never in the menus gcRunAll also updates.
  */
 sb32 ftRemixSpecialZoomSkipsObjectsUpdate(void)
 {
-    if (!gmRemixToggle(special_zoom))
+    if (!gmRemixToggle(special_zoom) && (sFTRemixSpecialZoomTimer <= 0))
     {
         return FALSE;
     }
@@ -271,7 +277,8 @@ sb32 ftRemixSpecialZoomSkipsObjectsUpdate(void)
 /**
  * Decides the Special Zoom of a fighter's hit, after the knockback is set (SpecialZoom.asm final_knockback_was_set). A
  * KO zoom needs the KO setting (any KO, or a KO while the decisive stock is the last one), the special move zoom is checked
- * after it. Stamina battles get no zoom at all (SpecialZoom.asm check_gamemode_2 jumps to the original function).
+ * after it. Stamina battles get no zoom at all (SpecialZoom.asm check_gamemode_2 jumps to the original function). The
+ * setting switched on from the port menu during a match has no background file yet, so it zooms from the next match on.
  */
 void ftRemixSpecialZoomFinalKnockback(FTStruct *fp, s32 damage_player_num)
 {
@@ -279,7 +286,7 @@ void ftRemixSpecialZoomFinalKnockback(FTStruct *fp, s32 damage_player_num)
     sb32 is_decisive_stock;
     sb32 is_ko_zoom_allowed;
 
-    if ((toggle == 0) || !ftRemixSpecialZoomIsBattleScreen())
+    if ((toggle == 0) || !ftRemixSpecialZoomIsBattleScreen() || !ftRemixSpecialZoomWallpaperIsLoaded())
     {
         return;
     }

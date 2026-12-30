@@ -40,6 +40,24 @@ static void *sFTRemixSpecialZoomBackgroundFile;
 static GObj *sFTRemixSpecialZoomBackgroundObject;
 
 /**
+ * Forgets the background file and the background object of the previous match (SpecialZoom.asm clears
+ * Zoom.zoom_background_object in create_zoom_camera). Runs at every match start, with the setting on or off: the file
+ * lives in the scene arena, so a setting switched on from the port menu during a match must not find the file of the
+ * previous scene.
+ */
+void ftRemixSpecialZoomWallpaperReset(void)
+{
+    sFTRemixSpecialZoomBackgroundFile = NULL;
+    sFTRemixSpecialZoomBackgroundObject = NULL;
+}
+
+/** TRUE when the background file was loaded at the start of the current match (create_zoom_camera with the setting on). */
+sb32 ftRemixSpecialZoomWallpaperIsLoaded(void)
+{
+    return (sFTRemixSpecialZoomBackgroundFile != NULL) ? TRUE : FALSE;
+}
+
+/**
  * Loads the background file into memory (Render.load_file) and forgets the previous background object.
  */
 void ftRemixSpecialZoomWallpaperLoad(void)
@@ -103,13 +121,18 @@ void ftRemixSpecialZoomWallpaperCreateCamera(void)
 
 /**
  * Creates the background object of the Special Zoom (create_gfx): its display list, scale, materials and animations come
- * from the background file.
+ * from the background file. Does nothing without a background file, a match that started with the setting off.
  */
 void ftRemixSpecialZoomWallpaperShow(void)
 {
-    GObj *background_gobj = gcMakeGObjSPAfter(FTREMIX_SPECIAL_ZOOM_BACKGROUND_OBJECT_ID, NULL, FTREMIX_SPECIAL_ZOOM_BACKGROUND_OBJECT_LINK, GOBJ_PRIORITY_DEFAULT);
+    GObj *background_gobj;
     DObj *dobj;
 
+    if (sFTRemixSpecialZoomBackgroundFile == NULL)
+    {
+        return;
+    }
+    background_gobj = gcMakeGObjSPAfter(FTREMIX_SPECIAL_ZOOM_BACKGROUND_OBJECT_ID, NULL, FTREMIX_SPECIAL_ZOOM_BACKGROUND_OBJECT_LINK, GOBJ_PRIORITY_DEFAULT);
     sFTRemixSpecialZoomBackgroundObject = background_gobj;
 
     if (background_gobj == NULL)
